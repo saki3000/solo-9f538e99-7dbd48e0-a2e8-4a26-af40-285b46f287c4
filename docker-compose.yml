@@ -29,5 +29,20 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # 可选：撤回/并发语义回归测试
+  #   docker compose run --rm tests
+  tests:
+    build: .
+    profiles: ["test"]
+    environment:
+      TEST_DATABASE_URL: postgresql://app:apppass@db:5432/appdb
+      DATABASE_URL: postgresql://app:apppass@db:5432/appdb
+      DB_SCHEMA: public
+      TARGET_TABLE: orders
+    command: ["python", "-m", "tests.test_withdraw"]
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
